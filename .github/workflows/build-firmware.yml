@@ -6,10 +6,10 @@ on:
   #   分钟故意不写 0：整点是 schedule 最拥堵的时刻，容易被延迟甚至直接丢弃
   #   写两条是为了容错：某一条被高负载丢弃时，另一条当天还有机会兜住
   # 改间隔只动下面 schedule 块：
-  #   每天 21:07        '7 21 * * *'
-  #   每 3 天           '7 21 */3 * *'
-  #   每周一 21:07      '7 21 * * 1'
-  # 定时跑时用的是下面「默认被选中」的四台机型
+  #   每天 20:08        '8 20 * * *'
+  #   每 3 天           '8 20 */3 * *'
+  #   每周一 20:08      '8 20 * * 1'
+  # 定时跑时用的是下面「默认被选中」的X台机型
   schedule:
     - cron: '8 20 * * *'
       timezone: "Asia/Shanghai"
@@ -17,7 +17,7 @@ on:
       timezone: "Asia/Shanghai"
   workflow_dispatch:
     inputs:
-      # ---------- 默认勾选：这四台一次全编 ----------
+      # ---------- 默认勾选： ----------
       dev_star_sg350h:
         description: 'SG350H · 211M UBI'
         type: boolean
@@ -34,7 +34,6 @@ on:
         description: 'G7615 · 升级包 + itb（无 Wi-Fi）'
         type: boolean
         default: false
-      # ---------- 其他光猫 ----------
       dev_zte_g7615av5:
         description: 'G7615AV5 · 升级包 + itb'
         type: boolean
@@ -103,8 +102,8 @@ permissions:
 
 jobs:
   # 先把勾选的机型汇总成一个矩阵
-  #   定时触发（inputs 全空）→ 回落到默认四台
-  #   手动触发但一个都没勾 → 直接报错，不再偷偷编默认四台
+  #   定时触发（inputs 全空）→ 回落到默认X台
+  #   手动触发但一个都没勾 → 直接报错，不再偷偷编默认X台
   prepare:
     name: 汇总机型
     runs-on: ubuntu-22.04
@@ -151,13 +150,13 @@ jobs:
           [ "$D14" = "true" ] && list="$list zte_zxslc-sr1010"
           [ "$D15" = "true" ] && list="$list zte_zxslc-sr1010-max"
 
-          # 回落只对定时触发生效：手动触发全不勾是「没想好」，不是「要默认四台」
+          # 回落只对定时触发生效：手动触发全不勾是「没想好」，不是「要默认X台」
           if [ -z "${list// /}" ]; then
             if [ "$EVENT" = "schedule" ]; then
               list="star_sg350h zte_f7005tv3 zte_f7005mv3 zte_g7615av5"
-              echo "[i] 定时触发，使用默认四台"
+              echo "[i] 定时触发，使用默认X台"
             else
-              echo "::error::一个机型都没勾。手动触发必须至少选一台（定时触发才会自动用默认四台）"
+              echo "::error::一个机型都没勾。手动触发必须至少选一台（定时触发才会自动用默认X台）"
               exit 1
             fi
           fi
